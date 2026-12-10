@@ -1,7 +1,7 @@
 /* LINEARK home-screen app. Opened from the home screen it goes straight into the dashboard;
    opened in a browser it shows how to add it, with a choice of icon (LINEARK or Night City). */
 (function () {
-  var EXEC = (window.LK_EXEC || '').trim(), ok = /^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/.test(EXEC);
+  var EXEC = (window.LK_EXEC || '').trim(), ok = /^https:\/\/script\.google\.com\/[\w.\/-]*\/s\/[\w-]+\/exec$/.test(EXEC);   /* any Apps Script web app link: /macros/s/…, /a/macros/<domain>/s/… or /a/<domain>/macros/s/… */
   var skin = document.body.dataset.skin, ua = navigator.userAgent;
   var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var android = /Android/i.test(ua), mobile = ios || android || /Mobile/i.test(ua);

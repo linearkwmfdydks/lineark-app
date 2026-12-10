@@ -1,0 +1,58 @@
+/* LINEARK home-screen app. Opened from the home screen it goes straight into the dashboard;
+   opened in a browser it shows how to add it, with a choice of icon (LINEARK or Night City). */
+(function () {
+  var EXEC = (window.LK_EXEC || '').trim(), ok = /^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/.test(EXEC);
+  var skin = document.body.dataset.skin, ua = navigator.userAgent;
+  var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /Android/i.test(ua), mobile = ios || android || /Mobile/i.test(ua);
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  var $ = function (id) { return document.getElementById(id); };
+  var url = function (mode) { return EXEC + '?app=' + mode + '&skin=' + (skin === 'nightcity' ? 'nc' : 'lk'); };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register(document.body.dataset.up + 'sw.js').catch(function () {});
+
+  // ---- opened from the home screen: into the dashboard
+  if (standalone) {
+    $('launch').hidden = false;
+    if (!ok) { $('launch-msg').textContent = 'The dashboard address isn’t set yet. Ask Jeremy.'; return; }
+    if (ios) { location.replace(url('ios')); return; }   // iPhone/iPad: Google sign-in only works when the dashboard is the page itself
+    // Android: the dashboard inside the app window (no browser bar). If it can't load here (not signed in to Google yet), offer to open it directly.
+    var f = document.createElement('iframe'); f.className = 'app'; f.src = url('android'); f.allow = 'clipboard-read; clipboard-write; fullscreen; geolocation'; f.title = 'LINEARK';
+    var ready = false; window.addEventListener('message', function (e) { var o = String(e.origin || '');
+      if ((/\.googleusercontent\.com$/.test(o) || o === 'https://script.google.com') && e.data && e.data.lk === 'ready') { ready = true; $('launch').hidden = true; } });
+    document.body.appendChild(f);
+    setTimeout(function () { if (ready) return; $('launch-msg').textContent = 'Still loading. If it doesn’t open, sign in to Google in Chrome first, or open it directly.'; var b = $('launch-go'); b.hidden = false; b.onclick = function () { location.href = url('android'); }; }, 14000);
+    return;
+  }
+
+  // ---- opened in a browser: how to add it
+  $('install').hidden = false;
+  var web = $('open-web'); if (ok) web.href = EXEC; else web.parentNode.hidden = true;
+  var steps = $('steps'), deferred = null;
+  var ic = function (t) { return '<span class="ico">' + t + '</span>'; };
+  function draw() {
+    var h = '<h2>Add it to your home screen</h2>';
+    if (ios) {
+      var safari = !/CriOS|FxiOS|EdgiOS/.test(ua);
+      h += '<ol>' + (safari ? '' : '<li>For the smoothest setup, open this page in <b>Safari</b>.</li>') +
+        '<li>Tap ' + ic('<svg width="15" height="18" viewBox="0 0 15 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7.5 1v11M3.5 5l4-4 4 4M2 8.5H1V17h13V8.5h-1"/></svg>') + ' <b>Share</b> (bottom of the screen, or top right on iPad).</li>' +
+        '<li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Open LINEARK from your home screen and sign in to Google once.</li></ol>';
+    } else if (android) {
+      h += deferred ? '<button class="btn" id="inst">Install LINEARK</button><p class="note">Adds the app to your home screen and app drawer.</p>' :
+        '<ol><li>Tap ' + ic('⋮') + ' at the top right of Chrome.</li><li>Tap <b>Add to Home screen</b> (or <b>Install app</b>).</li><li>Tap <b>Install</b>. Make sure you’re signed in to Google in Chrome with your work account.</li></ol>';
+    } else {
+      h += '<p class="note" style="margin-top:0">Open this page on your phone: scan the code with the camera.</p><div class="qr" id="qr"></div>' +
+        '<p class="note">On a computer, Chrome and Edge can install it too: click the install icon in the address bar.</p>' + (deferred ? '<button class="btn" id="inst">Install on this computer</button>' : '');
+    }
+    steps.innerHTML = h.replace(/<li>([\s\S]*?)<\/li>/g, '<li><span>$1</span></li>');
+    var b = $('inst'); if (b) b.onclick = function () { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; draw(); }); };
+    var q = $('qr'); if (q) qr(q, location.href.split('#')[0].split('?')[0]);
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; draw(); });
+  window.addEventListener('appinstalled', function () { steps.innerHTML = '<h2>Installed</h2><p class="note" style="margin-top:0">Open LINEARK from your home screen.</p>'; });
+  draw();
+
+  // QR code for desktop visitors (small library from cdnjs; skipped if it can't load)
+  function qr(el, text) { var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+    s.onload = function () { try { new window.QRCode(el, { text: text, width: 180, height: 180, correctLevel: window.QRCode.CorrectLevel.M }); } catch (e) { el.hidden = true; } };
+    s.onerror = function () { el.innerHTML = '<p class="note">' + text + '</p>'; }; document.head.appendChild(s); }
+})();

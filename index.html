@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LINEARK</title>
+<meta name="theme-color" content="#0B0B0B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LINEARK">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/lineark-apple-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/lineark-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/lineark-192.png">
+<link rel="stylesheet" href="app.css">
+<script src="config.js"></script>
+</head>
+<body class="lk" data-skin="lineark" data-up="">
+<div id="launch" class="launch" hidden><div class="spin-emb"><img src="icons/lineark-512.png" alt=""></div><p id="launch-msg">Opening LINEARK…</p><button id="launch-go" class="btn" hidden>Open the dashboard</button></div>
+<main id="install" class="wrap" hidden>
+  <div class="hero"><div class="emb"><img src="icons/lineark-512.png" alt="LINEARK"></div>
+    <h1>LINEARK</h1><p class="sub">The operations dashboard, as an app on your home screen.</p></div>
+  <section class="card">
+    <h2>Choose your icon</h2>
+    <div class="skins">
+      <a class="skin on" href="" aria-current="page"><span class="mini"><img src="icons/lineark-192.png" alt=""></span><b>LINEARK</b><small>Clean</small></a>
+      <a class="skin" href="nc/" aria-current="false"><span class="mini"><img src="icons/nightcity-192.png" alt=""></span><b>Night City</b><small>Neon</small></a>
+    </div>
+  </section>
+  <section class="card" id="steps"></section>
+  <p class="foot"><a id="open-web" href="#">Open the dashboard in the browser instead</a></p>
+</main>
+<script src="app.js"></script>
+</body></html>

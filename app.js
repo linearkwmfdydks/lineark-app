@@ -18,8 +18,7 @@
   var base = function () { return guest ? PLAIN : EXEC; };
   var url = function (mode) { return base() + '?app=' + mode + '&skin=' + (skin === 'nightcity' ? 'nc' : 'lk') + (guest ? '&guest=' + tok : ''); };
   var webUrl = function () { return base() + (guest ? '?guest=' + tok : ''); };
-  /* iPhone keeps a home-screen app's storage apart from Safari's: for a guest, the app starts from this exact address (with the invite) */
-  if (gm && ios) { var ml = document.querySelector('link[rel="manifest"]'); if (ml) ml.parentNode.removeChild(ml); }
+  /* (an invite link has no manifest at all, see index.html: iPhone then starts the home-screen app from this exact address, invite included) */
   function setIcon(k) { try { localStorage.setItem('lk-icon', k); } catch (e) {}
     var nc = k === 'nc', l = document.querySelector('link[rel="manifest"]'); if (l) l.href = nc ? 'manifest-nc.webmanifest' : 'manifest.webmanifest';
     var a = document.querySelector('link[rel="apple-touch-icon"]'); if (a) a.href = 'icons/' + (nc ? 'nightcity' : 'lineark') + '-apple-180.png'; }

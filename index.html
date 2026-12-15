@@ -11,7 +11,10 @@
 (function () { var m = /[?&]icon=(nc|lk)\b/.exec(location.search), k = 'lk';
   try { k = m ? m[1] : (localStorage.getItem('lk-icon') || 'lk'); if (m) localStorage.setItem('lk-icon', k); } catch (e) { if (m) k = m[1]; }
   var nc = k === 'nc'; document.documentElement.setAttribute('data-icon', k);
-  document.write('<link rel="manifest" href="' + (nc ? 'manifest-nc.webmanifest' : 'manifest.webmanifest') + '"><link rel="apple-touch-icon" href="icons/' + (nc ? 'nightcity' : 'lineark') + '-apple-180.png"><meta name="theme-color" content="' + (nc ? '#07060D' : '#0B0B0B') + '">'); })();
+  /* an invite link (?guest=…): no app manifest, so iPhone's "Add to Home Screen" keeps this exact address (with the invite) as the app's start page.
+     (iPhone gives home-screen apps their own storage, so the app can't read what Safari saved.) */
+  var guest = /[?&]guest=[A-Za-z0-9]{30,}/.test(location.search);
+  document.write((guest ? '' : '<link rel="manifest" href="' + (nc ? 'manifest-nc.webmanifest' : 'manifest.webmanifest') + '">') + '<link rel="apple-touch-icon" href="icons/' + (nc ? 'nightcity' : 'lineark') + '-apple-180.png"><meta name="theme-color" content="' + (nc ? '#07060D' : '#0B0B0B') + '">'); })();
 </script>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/lineark-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/lineark-192.png">
